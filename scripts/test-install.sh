@@ -106,6 +106,28 @@ grep -qE '^(add|upgrade)' "$tmp/apk.log" && {
 	exit 1
 }
 
+# sysupgrade keeps neither the key nor the feed entry on its own: both must be
+# listed in /etc/sysupgrade.conf, once, after whatever the operator had there,
+# even when the file's last line has no newline.
+sysupgrade_conf="$tmp/root/etc/sysupgrade.conf"
+new_root
+printf '# /etc/example.conf\n/etc/openvpn/' >"$sysupgrade_conf"
+run
+run luci-app-ikev2-manager
+for kept in /etc/apk/keys/nikitid-openwrt-release.pem \
+	/etc/apk/repositories.d/nikitid-openwrt.list; do
+	[ "$(grep -cxF "$kept" "$sysupgrade_conf")" = 1 ] || {
+		printf 'sysupgrade.conf does not list %s exactly once\n' "$kept" >&2
+		exit 1
+	}
+done
+grep -qx '/etc/openvpn/' "$sysupgrade_conf" &&
+	grep -qx '# /etc/example.conf' "$sysupgrade_conf" || {
+	printf 'an operator entry in sysupgrade.conf was damaged\n' >&2
+	exit 1
+}
+[ "$(grep -cx '# Nikitid OpenWrt feed' "$sysupgrade_conf")" = 1 ]
+
 # A failed index refresh must leave the router exactly as it was.
 new_root
 printf '%s\n' "$legacy_url" >"$legacy_path"
@@ -118,6 +140,10 @@ fi
 APK_UPDATE_FAILS=0
 [ ! -e "$key_path" ] || {
 	printf 'a failed bootstrap left its trust anchor behind\n' >&2
+	exit 1
+}
+[ ! -e "$sysupgrade_conf" ] || {
+	printf 'a failed bootstrap left sysupgrade.conf changed\n' >&2
 	exit 1
 }
 [ ! -e "$list_path" ] || {

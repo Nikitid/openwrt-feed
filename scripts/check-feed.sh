@@ -64,7 +64,8 @@ done <"$key_list"
 rm -f "$key_list"
 
 for script in install.sh scripts/fetch-members.sh scripts/assemble-feed.sh \
-		scripts/verify-feed.sh scripts/check-feed.sh scripts/test-install.sh; do
+		scripts/verify-feed.sh scripts/check-feed.sh scripts/test-install.sh \
+		scripts/test-stand.sh; do
 	sh -n "$root/$script" || fail "shell syntax error: $script"
 done
 
