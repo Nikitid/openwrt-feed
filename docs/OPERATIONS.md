@@ -98,8 +98,9 @@ Several packages can be named at once. Running it with no arguments configures
 the key and the feed entry without installing anything.
 
 The installer verifies the publisher key against a pinned checksum, writes
-`/etc/apk/repositories.d/nikitid-openwrt.list`, retires the per-application feed
-list and duplicate key left by earlier releases, releases stale local-install
+`/etc/apk/repositories.d/nikitid-openwrt.list`, lists both in
+`/etc/sysupgrade.conf` (sysupgrade on OpenWrt 25.12 keeps neither on its own),
+retires the per-application feed list and duplicate key left by earlier releases, releases stale local-install
 constraints for the packages named, and installs or upgrades only those
 packages. A failed index refresh rolls all of that back.
 
@@ -173,6 +174,18 @@ it:
 ```sh
 FEED_APK_TOOL=<sdk>/staging_dir/host/bin/apk ./scripts/verify-feed.sh dist/feed
 ```
+
+To check the published feed and `install.sh` with the router's own apk and
+sysupgrade, in OpenWrt 25.12 rootfs containers (Docker on x86_64, network):
+
+```sh
+./scripts/test-stand.sh
+```
+
+It verifies every package, not only the index, against the publisher key alone
+(the SDK does not sign single packages by default, and apk then reports
+`UNTRUSTED`), installs the member packages for the router architecture without
+`--allow-untrusted`, and restores a sysupgrade settings backup on a fresh image.
 
 ## Keys
 

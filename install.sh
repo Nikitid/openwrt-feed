@@ -61,10 +61,12 @@ repo_dir="$install_root/etc/apk/repositories.d"
 repo_path="$repo_dir/nikitid-openwrt.list"
 world_path="$install_root/etc/apk/world"
 legacy_path="$repo_dir/ikev2-manager.list"
+sysupgrade_conf="$install_root/etc/sysupgrade.conf"
 key_added=0
 repo_changed=0
 world_changed=0
 legacy_changed=0
+sysupgrade_changed=0
 committed=0
 
 # A failed bootstrap must leave the feed configuration exactly as it was. A
@@ -85,6 +87,13 @@ cleanup() {
 		[ "$world_changed" -eq 0 ] || cp "$tmp/world.previous" "$world_path"
 		[ "$legacy_changed" -eq 0 ] ||
 			cp "$tmp/legacy.previous" "$legacy_path"
+		if [ "$sysupgrade_changed" -eq 1 ]; then
+			if [ -f "$tmp/sysupgrade.previous" ]; then
+				cp "$tmp/sysupgrade.previous" "$sysupgrade_conf"
+			else
+				rm -f "$sysupgrade_conf"
+			fi
+		fi
 	fi
 	rm -rf "$tmp"
 	trap - EXIT HUP INT TERM
@@ -167,6 +176,32 @@ for package in "$@"; do
 		apk add "$package" || fail "install failed for $package"
 	fi
 done
+
+# sysupgrade keeps only package conffiles, /lib/upgrade/keep.d and the paths
+# in /etc/sysupgrade.conf. Neither the key nor the feed entry is among them on
+# OpenWrt 25.12, so a firmware upgrade that keeps settings would drop both and
+# leave the installed applications without updates. The configuration file is
+# itself kept once changed, so the entries survive every later upgrade too.
+keep_missing=''
+for kept in /etc/apk/keys/nikitid-openwrt-release.pem \
+	/etc/apk/repositories.d/nikitid-openwrt.list; do
+	grep -qxF "$kept" "$sysupgrade_conf" 2>/dev/null ||
+		keep_missing="$keep_missing $kept"
+done
+if [ -n "$keep_missing" ]; then
+	[ ! -f "$sysupgrade_conf" ] || cp "$sysupgrade_conf" "$tmp/sysupgrade.previous"
+	sysupgrade_changed=1
+	{
+		# A last line without a newline would swallow the first entry.
+		[ ! -s "$sysupgrade_conf" ] || [ -z "$(tail -c 1 "$sysupgrade_conf")" ] ||
+			printf '\n'
+		grep -qxF '# Nikitid OpenWrt feed' "$sysupgrade_conf" 2>/dev/null ||
+			printf '%s\n' '# Nikitid OpenWrt feed'
+		for kept in $keep_missing; do
+			printf '%s\n' "$kept"
+		done
+	} >>"$sysupgrade_conf" || fail "unable to update $sysupgrade_conf"
+fi
 
 # The publisher key used to be installed under an application-specific name.
 # The material is identical, so drop the duplicate trust anchor only after the

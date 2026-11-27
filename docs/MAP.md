@@ -19,6 +19,7 @@ swanmon and strongSwan, while the release feed lacks a fix.
 | `scripts/verify-feed.sh` | proves the published index is installable |
 | `scripts/check-feed.sh` | validates the member list before a build |
 | `scripts/test-install.sh` | exercises `install.sh` against fixtures |
+| `scripts/test-stand.sh` | checks the published feed and `install.sh` in OpenWrt 25.12 containers |
 | `feed.env` | pinned SDK, target and feed identity |
 | `keys/` | publisher public key |
 

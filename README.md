@@ -34,9 +34,10 @@ sh /tmp/nikitid-feed.sh luci-app-ikev2-manager
 ```
 
 The installer verifies the publisher key against a pinned checksum, writes
-`/etc/apk/repositories.d/nikitid-openwrt.list`, retires the per-application feed
-list used before this repository existed, and installs only the packages named
-on its command line. Running it without arguments configures the feed alone.
+`/etc/apk/repositories.d/nikitid-openwrt.list`, lists both in
+`/etc/sysupgrade.conf` so a firmware upgrade that keeps settings keeps the feed,
+retires the per-application feed list used before this repository existed, and
+installs only the packages named on its command line. Running it without arguments configures the feed alone.
 
 Updates are always scoped to a package:
 
