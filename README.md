@@ -72,7 +72,6 @@ How the feed is built, its layout and keys: [docs/DEVELOPMENT.md](docs/DEVELOPME
 
 ## Documentation
 
-- [Repository map](docs/MAP.md) - where things live
 - [Operations](docs/OPERATIONS.md)
 - [Becoming a member](docs/MEMBER_INTEGRATION.md)
 - [Development](docs/DEVELOPMENT.md) - how the feed is built, its layout and keys

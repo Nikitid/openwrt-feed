@@ -71,7 +71,6 @@ apk upgrade luci-app-ikev2-manager
 
 ## Документация
 
-- [Карта репозитория](docs/MAP.md) - где что лежит
 - [Эксплуатация](docs/OPERATIONS.md)
 - [Как стать участником](docs/MEMBER_INTEGRATION.md)
 - [Разработка](docs/DEVELOPMENT.md) - как собирается фид, устройство и ключи
